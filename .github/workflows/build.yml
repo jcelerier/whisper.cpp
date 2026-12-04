@@ -50,22 +50,27 @@ jobs:
           make stream
 
   freeBSD-latest:
-    runs-on: macos-12
+    # The x86-64 FreeBSD guest needs a Linux KVM host, not an Apple Silicon runner.
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Clone
         uses: actions/checkout@v4
 
-      - name: Build
-        uses: cross-platform-actions/action@v0.24.0
+      - name: Start FreeBSD
+        uses: cross-platform-actions/action@v1.8.0
         with:
           operating_system: freebsd
-          version: '13.3'
-          run: |
-            sudo pkg update
-            sudo pkg install -y gmake sdl2
-            gmake
-            gmake stream
+          architecture: x86-64
+          version: '14.5'
+
+      - name: Build
+        shell: cpa.sh {0}
+        run: |
+          sudo pkg update
+          sudo pkg install -y gmake sdl2
+          gmake
+          gmake stream
 
   ubuntu-latest-gcc:
     runs-on: ubuntu-latest
